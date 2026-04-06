@@ -1,0 +1,142 @@
+<!-- Smart Environment Monitor — Settings
+     Author: Jiapeng Shang (23010093) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Settings - Smart Environment Monitor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Warning Threshold Settings</h1>
+
+        <div class="card">
+            <div class="top-links">
+                <a class="button-link" href="/">Back to Dashboard</a>
+                <a class="button-link secondary-button" href="/logout">Logout</a>
+            </div>
+
+            <form id="settingsForm">
+                <h2>Temperature Threshold</h2>
+                <label>Min Temperature (°C)</label>
+                <input type="number" step="0.1" id="temp_min" required>
+
+                <label>Max Temperature (°C)</label>
+                <input type="number" step="0.1" id="temp_max" required>
+
+                <h2>Humidity Threshold</h2>
+                <label>Min Humidity (%)</label>
+                <input type="number" step="0.1" id="hum_min" required>
+
+                <label>Max Humidity (%)</label>
+                <input type="number" step="0.1" id="hum_max" required>
+
+                <h2>Pressure Threshold</h2>
+                <label>Min Pressure (hPa)</label>
+                <input type="number" step="0.1" id="press_min" required>
+
+                <label>Max Pressure (hPa)</label>
+                <input type="number" step="0.1" id="press_max" required>
+
+                <button type="submit">Save Settings</button>
+            </form>
+
+            <p id="message"></p>
+        </div>
+    </div>
+
+    <script>
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/settings');
+
+                if (response.status === 401) {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                const settings = await response.json();
+
+                document.getElementById('temp_min').value = settings.temp_min;
+                document.getElementById('temp_max').value = settings.temp_max;
+                document.getElementById('hum_min').value = settings.hum_min;
+                document.getElementById('hum_max').value = settings.hum_max;
+                document.getElementById('press_min').value = settings.press_min;
+                document.getElementById('press_max').value = settings.press_max;
+            } catch (error) {
+                console.error("Failed to load settings:", error);
+                document.getElementById('message').textContent = 'Failed to load settings.';
+                document.getElementById('message').className = 'error-message';
+            }
+        }
+
+        document.getElementById('settingsForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const tempMin = parseFloat(document.getElementById('temp_min').value);
+            const tempMax = parseFloat(document.getElementById('temp_max').value);
+            const humMin = parseFloat(document.getElementById('hum_min').value);
+            const humMax = parseFloat(document.getElementById('hum_max').value);
+            const pressMin = parseFloat(document.getElementById('press_min').value);
+            const pressMax = parseFloat(document.getElementById('press_max').value);
+
+            if (tempMin >= tempMax) {
+                alert('Temperature min must be less than max.');
+                return;
+            }
+            if (humMin >= humMax) {
+                alert('Humidity min must be less than max.');
+                return;
+            }
+            if (pressMin >= pressMax) {
+                alert('Pressure min must be less than max.');
+                return;
+            }
+
+            const payload = {
+                temp_min: tempMin,
+                temp_max: tempMax,
+                hum_min: humMin,
+                hum_max: humMax,
+                press_min: pressMin,
+                press_max: pressMax
+            };
+
+            try {
+                const response = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const message = document.getElementById('message');
+
+                if (response.ok) {
+                    message.textContent = result.message;
+                    message.className = 'success-message';
+                } else if (response.status === 401) {
+                    window.location.href = '/login';
+                } else {
+                    message.textContent = result.error || 'Failed to save settings.';
+                    message.className = 'error-message';
+                }
+            } catch (error) {
+                console.error("Failed to save settings:", error);
+                document.getElementById('message').textContent = 'Network error. Please try again.';
+                document.getElementById('message').className = 'error-message';
+            }
+        });
+
+        loadSettings();
+    </script>
+</body>
+</html>

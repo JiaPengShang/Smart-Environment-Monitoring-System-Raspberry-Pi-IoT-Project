@@ -1,0 +1,168 @@
+/* Smart Environment Monitor — Stylesheet
+   Author: Jiapeng Shang (23010093) */
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-top: 20px;
+}
+
+.auth-card {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+p {
+    font-size: 20px;
+    margin: 12px 0;
+}
+
+canvas {
+    width: 100% !important;
+    max-height: 400px;
+}
+
+.top-links {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.button-link {
+    display: inline-block;
+    padding: 10px 18px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-right: 8px;
+}
+
+.button-link:hover {
+    background: #1d4ed8;
+}
+
+.secondary-button {
+    background: #6b7280;
+}
+
+.secondary-button:hover {
+    background: #4b5563;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+label {
+    font-weight: bold;
+    margin-top: 10px;
+    margin-bottom: 6px;
+}
+
+input {
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+button {
+    margin-top: 24px;
+    padding: 12px;
+    font-size: 16px;
+    background: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #15803d;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 28px;
+}
+
+.success-message {
+    color: green;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.error-message {
+    color: red;
+    font-weight: bold;
+    margin-top: 18px;
+    text-align: center;
+}
+
+.warning-box {
+    background: #fee2e2;
+    border: 2px solid #dc2626;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.warning-box h2 {
+    color: #b91c1c;
+    margin-top: 0;
+}
+
+.warning-box ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.warning-box li {
+    color: #7f1d1d;
+    font-size: 18px;
+    margin: 8px 0;
+}
+
+.hidden {
+    display: none;
+}
+
+.status-live {
+    color: green;
+    font-weight: bold;
+}
+
+.status-fallback {
+    color: orange;
+    font-weight: bold;
+}
+
+.status-error {
+    color: red;
+    font-weight: bold;
+}

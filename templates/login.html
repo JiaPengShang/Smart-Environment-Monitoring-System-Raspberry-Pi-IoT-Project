@@ -1,0 +1,38 @@
+<!-- Smart Environment Monitor — Login
+     Author: Jiapeng Shang (23010093) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Environment Monitor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Settings Login</h1>
+
+        <div class="card auth-card">
+            <form method="POST" action="/login">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label>Username</label>
+                <input type="text" name="username" required>
+
+                <label>Password</label>
+                <input type="password" name="password" required>
+
+                <button type="submit">Login</button>
+            </form>
+
+            {% if error %}
+            <p class="error-message">{{ error }}</p>
+            {% endif %}
+
+            <div class="auth-footer">
+                <a class="button-link secondary-button" href="/">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

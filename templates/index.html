@@ -1,0 +1,184 @@
+<!-- Smart Environment Monitor — Dashboard
+     Author: Jiapeng Shang (23010093) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Environment Monitor</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Smart Environment Monitor</h1>
+
+        <div class="top-links">
+            <a class="button-link" href="/settings">Settings</a>
+            {% if logged_in %}
+            <a class="button-link secondary-button" href="/logout">Logout</a>
+            {% else %}
+            <a class="button-link secondary-button" href="/login">Login</a>
+            {% endif %}
+        </div>
+
+        <div id="warningBox" class="warning-box hidden">
+            <h2>Warnings</h2>
+            <ul id="warningList"></ul>
+        </div>
+
+        <div class="card">
+            <h2>System Status</h2>
+            <p>Sensor Status: <span id="sensor_status">Loading...</span></p>
+            <p id="sensor_error_line" class="error-message hidden"></p>
+        </div>
+
+        <div class="card">
+            <h2>Real-Time Readings</h2>
+            <p>Temperature: <span id="temperature">Loading...</span> °C</p>
+            <p>Humidity: <span id="humidity">Loading...</span> %</p>
+            <p>Pressure: <span id="pressure">Loading...</span> hPa</p>
+        </div>
+
+        <div class="card">
+            <h2>Temperature History</h2>
+            <canvas id="tempChart"></canvas>
+        </div>
+
+        <div class="card">
+            <h2>Temperature Analysis</h2>
+            <p><strong>Spike/Drop:</strong> <span id="spike_drop">Loading...</span></p>
+            <p><strong>Trend:</strong> <span id="trend">Loading...</span></p>
+            <p><strong>Prediction:</strong> <span id="prediction">Loading...</span></p>
+        </div>
+    </div>
+
+    <script>
+        let tempChart;
+
+        async function loadCurrentData() {
+            try {
+                const response = await fetch('/api/current');
+                const data = await response.json();
+
+                document.getElementById('temperature').textContent = data.temperature ?? "N/A";
+                document.getElementById('humidity').textContent = data.humidity ?? "N/A";
+                document.getElementById('pressure').textContent = data.pressure ?? "N/A";
+
+                const sensorStatus = document.getElementById('sensor_status');
+                const sensorErrorLine = document.getElementById('sensor_error_line');
+
+                sensorStatus.textContent = data.sensor_status || "unknown";
+
+                if (data.sensor_status === "live") {
+                    sensorStatus.className = "status-live";
+                } else if (data.sensor_status === "fallback") {
+                    sensorStatus.className = "status-fallback";
+                } else {
+                    sensorStatus.className = "status-error";
+                }
+
+                if (data.sensor_error) {
+                    sensorErrorLine.textContent = "Sensor Issue: " + data.sensor_error;
+                    sensorErrorLine.classList.remove("hidden");
+                } else {
+                    sensorErrorLine.textContent = "";
+                    sensorErrorLine.classList.add("hidden");
+                }
+
+                const warningBox = document.getElementById('warningBox');
+                const warningList = document.getElementById('warningList');
+
+                warningList.innerHTML = "";
+
+                if (data.warnings && data.warnings.length > 0) {
+                    warningBox.classList.remove("hidden");
+
+                    data.warnings.forEach(warning => {
+                        const li = document.createElement("li");
+                        li.textContent = warning;
+                        warningList.appendChild(li);
+                    });
+                } else {
+                    warningBox.classList.add("hidden");
+                }
+
+            } catch (error) {
+                console.error("Failed to load current data:", error);
+                document.getElementById('sensor_status').textContent = "error";
+                document.getElementById('sensor_status').className = "status-error";
+            }
+        }
+
+        async function loadHistoryData() {
+            try {
+                const response = await fetch('/api/history');
+                const history = await response.json();
+
+                history.reverse();
+
+                const labels = history.map(item => {
+                    const date = new Date(item.timestamp);
+                    return date.toLocaleTimeString();
+                });
+
+                const temperatures = history.map(item => item.temperature);
+
+                if (!tempChart) {
+                    const ctx = document.getElementById('tempChart').getContext('2d');
+                    tempChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Temperature (°C)',
+                                data: temperatures,
+                                borderWidth: 2,
+                                fill: false,
+                                tension: 0.2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            animation: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: false
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    tempChart.data.labels = labels;
+                    tempChart.data.datasets[0].data = temperatures;
+                    tempChart.update();
+                }
+            } catch (error) {
+                console.error("Failed to load history data:", error);
+            }
+        }
+
+        async function loadAnalysisData() {
+            try {
+                const response = await fetch('/api/analysis');
+                const data = await response.json();
+
+                document.getElementById('spike_drop').textContent = data.spike_drop;
+                document.getElementById('trend').textContent = data.trend;
+                document.getElementById('prediction').textContent = data.prediction;
+            } catch (error) {
+                console.error("Failed to load analysis data:", error);
+            }
+        }
+
+        async function refreshAll() {
+            await loadCurrentData();
+            await loadHistoryData();
+            await loadAnalysisData();
+        }
+
+        refreshAll();
+        setInterval(refreshAll, 3000);
+    </script>
+</body>
+</html>

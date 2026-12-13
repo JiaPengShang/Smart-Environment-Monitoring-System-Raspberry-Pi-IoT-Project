@@ -1,9 +1,5 @@
 # Smart Environment Monitoring System
 
-**Author:** Jiapeng Shang  
-**Student ID:** 23010093  
-**Course:** 158335 — The Internet of Things and Cloud Computing
-
 A Raspberry Pi-based prototype that monitors temperature, humidity, and atmospheric pressure using the Sense HAT. Sensor data is displayed in real time through a responsive web dashboard, stored in a local SQLite database, and analyzed for anomalies and trends.
 
 ## Features
@@ -26,10 +22,11 @@ A Raspberry Pi-based prototype that monitors temperature, humidity, and atmosphe
 
 These steps match a **tested Raspberry Pi OS** setup with a physical Sense HAT. The Sense HAT Python stack is tied to system libraries on Raspberry Pi OS; an isolated venv without system packages can fail to import `sense_hat` or native modules (e.g. RTIMU). Using `apt` for the system package and `--system-site-packages` avoids that.
 
-1. **Clone or extract** the project onto your Raspberry Pi:
+1. **Clone** the project onto your Raspberry Pi:
 
    ```bash
-   cd assignment1-smart-monitor
+   git clone https://github.com/JiaPengShang/Smart-Environment-Monitoring-System-Raspberry-Pi-IoT-Project.git
+   cd Smart-Environment-Monitoring-System-Raspberry-Pi-IoT-Project
    ```
 
 2. **Install system packages** (Sense HAT support and venv tooling):
@@ -130,3 +127,7 @@ Open `http://<raspberry-pi-ip>:5000` in any modern browser. The dashboard displa
 | Web page not loading         | Confirm Flask is running on port 5000; check firewall / network settings |
 | Stale readings (fallback)    | Check the sensor status indicator; reconnect or restart the Sense HAT    |
 | CSRF token error on settings | Clear browser cookies and log in again                                   |
+
+## Author
+
+Jiapeng Shang
